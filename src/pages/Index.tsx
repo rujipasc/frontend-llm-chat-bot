@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/card';
 import ChatMessage from '@/components/ChatMessage';
 import TypingIndicator from '@/components/TypingIndicator';
 import ChatHeader from '@/components/ChatHeader';
+import { useAuth } from '@/hooks/use-auth';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface Message {
   id: string;
@@ -16,14 +18,9 @@ interface Message {
 }
 
 const Index = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      text: "หวัดดีจ้ะลูก! ทักมาขนาดนี้ มีอะไรให้ป้าช่วยรึเปล่า ป้าพร้อมเม้าท์และให้คำแนะนำนะ 😄",
-      isUser: false,
-      timestamp: new Date()
-    }
-  ]);
+  const { displayName } = useAuth();
+  const { t, lang } = useI18n();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -36,6 +33,38 @@ const Index = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages, isTyping]);
+
+  // Initialize greeting including user's name/email
+  useEffect(() => {
+    if (messages.length === 0) {
+      setMessages([
+        {
+          id: 'greet-1',
+          text: displayName
+            ? t('chat.greet.withName', { name: displayName })
+            : t('chat.greet.generic'),
+          isUser: false,
+          timestamp: new Date(),
+        },
+      ]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayName, lang]);
+
+  // If profile loads later and the first message is the greeting, update it to include the name.
+  useEffect(() => {
+    if (messages.length > 0 && messages[0]?.id === 'greet-1' && displayName) {
+      setMessages((prev) => {
+        const updated = [...prev];
+        updated[0] = {
+          ...updated[0],
+          text: t('chat.greet.withName', { name: displayName }),
+        };
+        return updated;
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayName, lang]);
 
  const generateBotResponse = (userMessage: string): string => {
   const msg = userMessage.toLowerCase();
@@ -172,7 +201,7 @@ const Index = () => {
                   onKeyDown={handleKeyPress}
                   enterKeyHint="send"
                   inputMode="text"
-                  placeholder="พิมพ์ข้อความของคุณ..."
+                  placeholder={t('chat.inputPlaceholder')}
                   className="transition-all duration-300 pr-12"
                   disabled={isTyping}
                 />

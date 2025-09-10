@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/hooks/use-auth";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const isValidEmail = (email: string) => {
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(email);
@@ -16,13 +17,14 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { requestMagicLink } = useAuth();
+  const { t } = useI18n();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidEmail(email)) {
       toast({
-        title: "อีเมลไม่ถูกต้อง",
-        description: "กรุณากรอกอีเมลให้ถูกต้องรูปแบบ",
+        title: t("login.invalidEmail"),
+        description: t("login.invalidEmailDesc"),
       });
       return;
     }
@@ -33,8 +35,8 @@ const Login = () => {
       await requestMagicLink(email);
 
       toast({
-        title: "ส่งลิงก์เข้าสู่ระบบแล้ว",
-        description: `กรุณาเช็คกล่องอีเมล: ${email}`,
+        title: t("login.sentTitle"),
+        description: t("login.sentDesc", { email }),
       });
 
       // แนะนำให้ผู้ใช้ตรวจอีเมล แล้วค่อยกลับเข้าแอปผ่านลิงก์
@@ -43,8 +45,8 @@ const Login = () => {
     } catch (err) {
       console.error(err);
       toast({
-        title: "เกิดข้อผิดพลาด",
-        description: "ไม่สามารถส่งลิงก์ได้ กรุณาลองใหม่อีกครั้ง",
+        title: t("login.errorTitle"),
+        description: t("login.errorDesc"),
       });
     } finally {
       setLoading(false);
@@ -55,17 +57,17 @@ const Login = () => {
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-100 flex items-center justify-center px-4">
       <Card className="w-full max-w-md bg-white border border-gray-200 shadow-xl p-6">
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-semibold text-white">เข้าสู่ระบบ</h1>
-          <p className="text-sm text-gray-200 mt-1">เข้าสู่ระบบด้วย Magic Link ผ่านอีเมล</p>
+          <h1 className="text-2xl font-semibold text-gray-900">{t("login.title")}</h1>
+          <p className="text-sm text-gray-600 mt-1">{t("login.subtitle")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-gray-800">อีเมล</Label>
+            <Label htmlFor="email" className="text-gray-800">{t("login.emailLabel")}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t("login.emailPlaceholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
@@ -80,13 +82,11 @@ const Login = () => {
             disabled={loading || !email}
             className="w-full"
           >
-            {loading ? "กำลังส่งลิงก์..." : "ส่ง Magic Link"}
+            {loading ? t("login.sending") : t("login.submit")}
           </Button>
         </form>
 
-        <p className="text-xs text-gray-600 mt-4 text-center">
-          เราจะส่งลิงก์เข้าสู่ระบบไปที่อีเมลของคุณ คลิกลิงก์นั้นเพื่อยืนยันตัวตน
-        </p>
+        <p className="text-xs text-gray-600 mt-4 text-center">{t("login.subtitle")}</p>
       </Card>
     </div>
   );

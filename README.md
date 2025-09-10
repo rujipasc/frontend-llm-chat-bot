@@ -79,6 +79,7 @@ This frontend integrates with a backend that exposes:
 - `GET  /auth/verify-magic?token=...` returns `{ accessToken, refreshToken }`
 - `POST /auth/refresh` with body `{ refreshToken }`
 - `POST /auth/logout` with `Authorization: Bearer <accessToken>`
+- `GET  /users/me` with `Authorization: Bearer <accessToken>` returns `{ ok, user }`
 
 Configure env vars in your `.env` (or Vite env):
 
@@ -91,7 +92,7 @@ Flow:
 
 1. User enters email at `/login`. Frontend calls `POST {{baseUrl}}/auth/request-magic`.
 2. User clicks magic link in email.
-   - If backend uses GET verify, it will redirect browser to `/magic-callback?accessToken=...&refreshToken=...` (as in your controller). The FE stores tokens and redirects to `/`.
+   - If backend uses GET verify, it will redirect browser to `/magic-callback?accessToken=...&refreshToken=...` (as in your controller). The FE stores tokens, calls `/users/me` to enrich profile, and redirects to `/`.
    - If backend provides only the token, FE can still handle `/auth/callback?token=...` and will POST `{{baseUrl}}/auth/verify-magic` to exchange tokens.
 3. Protected routes (e.g. `/`) require login; unauthenticated users are redirected to `/login`.
 4. Token refresh and logout are handled in `AuthContext`.
