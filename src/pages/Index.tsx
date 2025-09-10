@@ -1,0 +1,197 @@
+
+import { useState, useRef, useEffect } from 'react';
+import { Send, Bot, User, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import ChatMessage from '@/components/ChatMessage';
+import TypingIndicator from '@/components/TypingIndicator';
+import ChatHeader from '@/components/ChatHeader';
+
+interface Message {
+  id: string;
+  text: string;
+  isUser: boolean;
+  timestamp: Date;
+}
+
+const Index = () => {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: '1',
+      text: "หวัดดีจ้ะลูก! ทักมาขนาดนี้ มีอะไรให้ป้าช่วยรึเปล่า ป้าพร้อมเม้าท์และให้คำแนะนำนะ 😄",
+      isUser: false,
+      timestamp: new Date()
+    }
+  ]);
+  const [inputMessage, setInputMessage] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
+
+ const generateBotResponse = (userMessage: string): string => {
+  const msg = userMessage.toLowerCase();
+
+  if (msg.includes('hello') || msg.includes('ดี') || msg.includes('สวัสดี')) {
+    return "หวัดดีจ้ะลูก! ทักมาขนาดนี้ มีอะไรให้ป้าช่วยรึเปล่า ป้าพร้อมเม้าท์และให้คำแนะนำนะ 😄";
+  }
+
+  if (msg.includes('help') || msg.includes('ช่วย') || msg.includes('ยังไง')) {
+    return "โอ๊ยยย ถ้าต้องการความช่วยเหลือ บอกป้ามาได้เลยลูก! ป้าสู้ไม่ถอยนะ จะหาคำตอบให้สุดใจ 💪🏼✨";
+  }
+
+  if (msg.includes('เวลา') || msg.includes('เปิด')) {
+    return "เรื่องเวลานี่สำคัญเลยนะลูก ป้าแนะนำให้เผื่อเวลาไว้เสมอ สายนิดเดียวคนก็เมาท์ทั้งซอยแล้ว!";
+  }
+
+  if (msg.includes('ราคา') || msg.includes('แพง') || msg.includes('ถูก')) {
+    return "สมัยก่อนป้าซื้อของบาทเดียวได้ตั้งหลายอย่าง เดี๋ยวนี้เหรอ...แค่หายใจก็หมดไปเป็นร้อยละลูก!";
+  }
+  if (msg.includes('อาหาร') || msg.includes('กิน') || msg.includes('หิว')) {
+    return "เรื่องกินนี่ป้าไม่เคยพลาดเลยนะลูก! ถามป้าได้ทุกอย่าง ตั้งแต่ข้าวเหนียวหมูปิ้งยันส้มตำ!";
+  }
+
+  if (msg.includes('งาน') || msg.includes('ทำงาน') || msg.includes('เหนื่อย')) {
+    return "งานน่ะมันต้องทำ แต่ถ้าเหนื่อยมาก ป้าขอแนะนำให้พักผ่อนบ้างนะลูก! นอนหลับฝันดีแล้วค่อยลุยต่อ!";
+  }
+
+  if (msg.includes('ความรัก') || msg.includes('แฟน') || msg.includes('อกหัก')) {
+    return "เรื่องความรักนี่ป้าเป็นเซียนเลยนะลูก! ถ้าอกหัก ป้าขอแนะนำให้ไปกินไอติมแล้วร้องไห้ให้เต็มที่ก่อนนะ 🍦😭";
+  }
+
+  if (msg.includes('สุขภาพ') || msg.includes('ป่วย') || msg.includes('เจ็บ')) {
+    return "สุขภาพสำคัญมากนะลูก! ป้าขอแนะนำให้กินผักเยอะ ๆ ออกกำลังกายบ้าง แล้วอย่าลืมไปหาหมอถ้าไม่สบาย!";
+  }
+
+  if (msg.includes('ท่องเที่ยว') || msg.includes('เที่ยว') || msg.includes('ไปไหน')) {
+    return "ป้าชอบเที่ยวมากนะลูก! ถ้าอยากไปไหน บอกป้าได้เลย ป้าจะพาไปกินของอร่อย ๆ และถ่ายรูปสวย ๆ ด้วย 📸🌍";
+  }
+
+  if (msg.includes('เทคโนโลยี') || msg.includes('มือถือ') || msg.includes('คอมพิวเตอร์')) {
+    return "เรื่องเทคโนโลยี ป้าก็พอรู้บ้างนะลูก! ถ้ามีปัญหาอะไร บอกป้าได้เลย ป้าจะช่วยหาคำตอบให้!";
+  }
+
+  if (msg.includes('การศึกษา') || msg.includes('เรียน') || msg.includes('สอบ')) {
+    return "การศึกษาเป็นเรื่องสำคัญนะลูก! ถ้าอยากได้คำแนะนำเรื่องเรียน ป้าพร้อมช่วยเต็มที่เลย!";
+  }
+
+  // fallback แบบสุ่มถ้ายังไม่เข้าเงื่อนไขใด ๆ
+  const fallbackResponses = [
+    "หื้มม...คำถามแบบนี้ ป้าต้องขอตั้งสติก่อนตอบนะลูก 😌",
+    "โอ๊ย! ถามอะไรยากกว่าเลือกชุดไปตลาดอีกนะเนี่ย 😂",
+    "ป้าขอเวลาชงกาแฟก่อน แล้วจะมาตอบให้อย่างจุก ☕️",
+    "คำถามแบบนี้ ถามป้าได้เลย ป้าผ่านมาหมดแล้วลูก!",
+    "อุ๊ยตายว้ายกรี๊ด! นี่มันคำถามระดับนางงามจักรวาลเลยนะลูก 😮",
+    "ใจเย็น ๆ นะลูก เดี๋ยวป้าขอเปิดแว่นก่อนจะได้ตอบถูก 👓",
+    "อื้ม...ถ้าเป็นสมัยป้าเมื่อก่อนนะ เรื่องแบบนี้ต้องใช้ไม้เรียวแล้ว!",
+    "ถามดีมีรางวัล แต่รางวัลคือคำตอบจากป้านะลูก 💁🏻‍♀️",
+    "ป้าไม่ได้อวดนะ...แต่ป้าก็เคยผ่านช่วงแบบนี้มาแล้ว 3 รอบ 😏",
+    "อุ๊ย! เดี๋ยวขอเปิดเฟซบุ๊กกลุ่มแม่บ้านก่อน ป้าจะไปหาคำตอบให้!"
+  ];
+
+  return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+};
+
+  const handleSendMessage = async () => {
+    if (!inputMessage.trim()) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      text: inputMessage,
+      isUser: true,
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputMessage('');
+    inputRef.current?.blur(); 
+    setIsTyping(true);
+
+    // Simulate bot thinking time
+    setTimeout(() => {
+      const botResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        text: generateBotResponse(inputMessage),
+        isUser: false,
+        timestamp: new Date()
+      };
+
+      setMessages(prev => [...prev, botResponse]);
+      setIsTyping(false);
+    }, 1000 + Math.random() * 2000);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex flex-col">
+      <ChatHeader />
+      
+      <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4 py-6">
+        {/* Chat Messages */}
+        <Card className="flex-1 bg-white/10 backdrop-blur-md border-white/20 shadow-xl overflow-hidden">
+          <div className="h-full flex flex-col">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {messages.map((message) => (
+                <ChatMessage key={message.id} message={message} />
+              ))}
+              {isTyping && <TypingIndicator />}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input Area */}
+            <div className="p-6 border-t border-white/10">
+              <div className="flex gap-3">
+                <div className="flex-1 relative">
+                  {/* <Input
+                    ref={inputRef}
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Type your message..."
+                    className="bg-white/5 border-white/20 text-white placeholder:text-gray-400 focus:bg-white/10 transition-all duration-300 pr-12"
+                    disabled={isTyping}
+                  /> */}
+                <Input
+                  ref={inputRef}
+                  value={inputMessage}
+                  onChange={(e) => setInputMessage(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  enterKeyHint="send"
+                  inputMode="text"
+                  placeholder="Type your message..."
+                  className="bg-white/5 border-white/20 text-white placeholder:text-gray-400 focus:bg-white/10 transition-all duration-300 pr-12"
+                  disabled={isTyping}
+                />
+                </div>
+                <Button
+                  onClick={handleSendMessage}
+                  disabled={!inputMessage.trim() || isTyping}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 transition-all duration-300 shadow-lg"
+                  size="default"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default Index;

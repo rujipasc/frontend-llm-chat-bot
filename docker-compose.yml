@@ -1,0 +1,12 @@
+services:
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chatbot-dev
+    ports:
+      - "4001:4001" # <<== ภายนอก:ภายใน (Cloudflared ชี้ 4001)
+    volumes:
+      - .:/app
+      - /app/node_modules  # ป้องกัน node_modules host overwrite
+    restart: unless-stopped
