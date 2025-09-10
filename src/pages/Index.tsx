@@ -137,12 +137,12 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-100 flex flex-col">
       <ChatHeader />
       
       <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4 py-6">
         {/* Chat Messages */}
-        <Card className="flex-1 bg-white/10 backdrop-blur-md border-white/20 shadow-xl overflow-hidden">
+        <Card className="flex-1 bg-white border border-gray-200 shadow-xl overflow-hidden">
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {messages.map((message) => (
@@ -153,7 +153,7 @@ const Index = () => {
             </div>
 
             {/* Input Area */}
-            <div className="p-6 border-t border-white/10">
+            <div className="p-6 border-t border-gray-200 bg-white">
               <div className="flex gap-3">
                 <div className="flex-1 relative">
                   {/* <Input
@@ -172,15 +172,15 @@ const Index = () => {
                   onKeyDown={handleKeyPress}
                   enterKeyHint="send"
                   inputMode="text"
-                  placeholder="Type your message..."
-                  className="bg-white/5 border-white/20 text-white placeholder:text-gray-400 focus:bg-white/10 transition-all duration-300 pr-12"
+                  placeholder="พิมพ์ข้อความของคุณ..."
+                  className="transition-all duration-300 pr-12"
                   disabled={isTyping}
                 />
                 </div>
                 <Button
                   onClick={handleSendMessage}
                   disabled={!inputMessage.trim() || isTyping}
-                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 transition-all duration-300 shadow-lg"
+                  className="transition-all duration-300 shadow-lg"
                   size="default"
                 >
                   <Send className="w-4 h-4" />
