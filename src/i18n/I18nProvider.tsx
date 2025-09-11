@@ -33,6 +33,7 @@ const messages: Record<Lang, Messages> = {
     "chat.inputPlaceholder": "พิมพ์ข้อความของคุณ...",
     "chat.greet.withName": "สวัสดีคุณ {name}! มีอะไรให้ป้าช่วยมั้ย? 😄",
     "chat.greet.generic": "สวัสดีจ้า! มีอะไรให้ป้าช่วยมั้ย? 😄",
+    "chat.fallback": "ขอโทษค่ะ ป้ายังหาคำตอบไม่ได้ 😅",
 
     "lang.th": "ไทย",
     "lang.en": "English",
@@ -59,6 +60,7 @@ const messages: Record<Lang, Messages> = {
     "chat.inputPlaceholder": "Type your message...",
     "chat.greet.withName": "Hello {name}! How can I help? 😄",
     "chat.greet.generic": "Hello! How can I help? 😄",
+    "chat.fallback": "Sorry, I couldn't find the answer 😅",
 
     "lang.th": "ไทย",
     "lang.en": "English",
@@ -110,4 +112,3 @@ export const useI18n = () => {
   if (!ctx) throw new Error("useI18n must be used within I18nProvider");
   return ctx;
 };
-

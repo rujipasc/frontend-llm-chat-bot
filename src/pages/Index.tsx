@@ -18,7 +18,7 @@ interface Message {
 }
 
 const Index = () => {
-  const { displayName } = useAuth();
+  const { displayName, authFetch } = useAuth();
   const { t, lang } = useI18n();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -66,6 +66,7 @@ const Index = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [displayName, lang]);
 
+ // Backend fallback (for safety if API fails)
  const generateBotResponse = (userMessage: string): string => {
   const msg = userMessage.toLowerCase();
 
@@ -129,6 +130,8 @@ const Index = () => {
   return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
 };
 
+  const API_BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1';
+
   const handleSendMessage = async () => {
     if (!inputMessage.trim()) return;
 
@@ -144,18 +147,40 @@ const Index = () => {
     inputRef.current?.blur(); 
     setIsTyping(true);
 
-    // Simulate bot thinking time
-    setTimeout(() => {
+    try {
+      const res = await authFetch(`${API_BASE_URL}/chat/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: inputMessage }),
+      });
+      let answer = '';
+      try {
+        const data = await res.json();
+        answer = (data && (data.answer || (data.ok && data.answer))) || '';
+      } catch (_) {
+        // ignore json parse error
+      }
+      if (!res.ok || !answer) {
+        answer = generateBotResponse(inputMessage) || t('chat.fallback');
+      }
       const botResponse: Message = {
         id: (Date.now() + 1).toString(),
-        text: generateBotResponse(inputMessage),
+        text: answer,
         isUser: false,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
-
       setMessages(prev => [...prev, botResponse]);
+    } catch (e) {
+      const botResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        text: t('chat.fallback'),
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, botResponse]);
+    } finally {
       setIsTyping(false);
-    }, 1000 + Math.random() * 2000);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
